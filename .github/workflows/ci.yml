@@ -1,25 +1,54 @@
 name: CI
 
 on:
-  pull_request:
   push:
-    branches: [main, develop]
+  pull_request:
 
 jobs:
   build-test:
     runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: test
+      CLIENT_URL: http://localhost:5173
+
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+
+      JWT_ACCESS_SECRET: ${{ secrets.JWT_ACCESS_SECRET }}
+      JWT_ACCESS_EXPIRES_IN_SECONDS: 900
+      REFRESH_TOKEN_TTL_DAYS: 7
+
+      UPLOAD_DIR: uploads
+      MAX_IMAGE_SIZE_MB: 10
+      MAX_FILE_SIZE_MB: 25
+
+      STORAGE_PROVIDER: local
+
+      AWS_REGION: ap-southeast-1
+      AWS_S3_BUCKET: ""
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
+      AWS_PUBLIC_BASE_URL: ""
+
+      TURN_URL: turn:localhost:3478
+      TURN_SECRET: test_turn_shared_secret_12345678901234567890
+      TURN_TTL_SECONDS: 86400
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017/hustalo_ci
-          JWT_ACCESS_SECRET: 01234567890123456789012345678901
-      - run: npm test
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017/hustalo_ci
-          JWT_ACCESS_SECRET: 01234567890123456789012345678901
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
