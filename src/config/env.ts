@@ -1,0 +1,31 @@
+import "dotenv/config";
+import { z } from "zod";
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().positive().default(5000),
+  CLIENT_URL: z.string().default("http://localhost:5173"),
+  MONGODB_URI: z.string().min(1),
+  JWT_ACCESS_SECRET: z.string().min(32),
+  JWT_ACCESS_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  UPLOAD_DIR: z.string().default("uploads"),
+  MAX_IMAGE_SIZE_MB: z.coerce.number().positive().default(10),
+  MAX_FILE_SIZE_MB: z.coerce.number().positive().default(25),
+  STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
+  AWS_REGION: z.string().default("ap-southeast-1"),
+  AWS_S3_BUCKET: z.string().default(""),
+  AWS_ACCESS_KEY_ID: z.string().default(""),
+  AWS_SECRET_ACCESS_KEY: z.string().default(""),
+  AWS_PUBLIC_BASE_URL: z.string().default(""),
+  TURN_URL: z.string().default("turn:localhost:3478"),
+  TURN_SECRET: z.string().default("development-turn-secret"),
+  TURN_TTL_SECONDS: z.coerce.number().int().positive().default(86400),
+});
+
+const parsed = envSchema.safeParse(process.env);
+if (!parsed.success) {
+  console.error("Invalid environment variables", parsed.error.issues);
+  throw new Error("Invalid environment configuration");
+}
+export const env = parsed.data;

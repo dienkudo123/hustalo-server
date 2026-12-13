@@ -1,8 +1,7 @@
-import "dotenv/config";
-import app from "./app";
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+import { createServer } from "node:http";
+import app from "./app.js";
+import { connectDatabase } from "./config/database.js";
+import { env } from "./config/env.js";
+import { initSocket } from "./sockets/index.js";
+async function bootstrap() { await connectDatabase(); const httpServer = createServer(app); initSocket(httpServer); httpServer.listen(env.PORT, () => console.log(`Server running on port ${env.PORT}`)); }
+bootstrap().catch(error => { console.error("Failed to start server", error); process.exit(1); });
