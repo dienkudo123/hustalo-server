@@ -15,7 +15,11 @@ async function tokens(userId: string) {
 export async function register(input: RegisterInput) {
   if (await User.exists({ email: input.email })) throw new ApiError(409, "EMAIL_ALREADY_EXISTS", "Email already exists");
   if (await User.exists({ username: input.username })) throw new ApiError(409, "USERNAME_ALREADY_EXISTS", "Username already exists");
-  const user = await User.create({ ...input, passwordHash: await hashPassword(input.password), password: undefined });
+  const { password, ...userData } = input;
+  const user = await User.create({
+    ...userData,
+    passwordHash: await hashPassword(password),
+  });
   return { user: publicUser(user), ...(await tokens(String(user._id))) };
 }
 export async function login(input: LoginInput) {
