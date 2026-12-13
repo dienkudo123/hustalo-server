@@ -1,0 +1,2 @@
+import { Router } from "express"; import auth from "./auth.routes.js"; import users from "./user.routes.js"; import friendships from "./friendship.routes.js"; import conversations from "./conversation.routes.js"; import messages from "./message.routes.js"; import calls from "./call.routes.js"; import uploads from "./upload.routes.js";
+const r=Router(); r.use("/auth", auth); r.use("/users", users); r.use("/friendships", friendships); r.use("/conversations", conversations); r.use("/messages", messages); r.use("/calls", calls); r.use("/uploads", uploads); export default r;

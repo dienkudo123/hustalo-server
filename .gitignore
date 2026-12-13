@@ -3,3 +3,6 @@ dist/
 .env
 .idea/
 .DS_Store
+coverage/
+uploads/*
+!uploads/.gitkeep

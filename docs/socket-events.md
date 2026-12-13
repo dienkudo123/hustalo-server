@@ -1,0 +1,33 @@
+# Socket.IO events
+
+Authentication handshake:
+
+```ts
+io(SERVER_URL, { auth: { token: accessToken } });
+```
+
+## Client -> Server
+
+- `conversation:join` `{ conversationId }`
+- `message:send` `{ clientMessageId, conversationId, type, content?, file?, replyToMessageId? }`
+- `message:delivered` `{ conversationId, messageId }`
+- `message:seen` `{ conversationId, messageId }`
+- `typing:start` / `typing:stop` `{ conversationId }`
+- `call:invite` `{ receiverId, type, conversationId? }`
+- `call:accept` `{ callId, callerId }`
+- `call:reject` `{ callId, callerId }`
+- `call:busy` `{ callId, callerId }`
+- `call:offer` `{ targetUserId, callId, sdp }`
+- `call:answer` `{ targetUserId, callId, sdp }`
+- `call:ice` `{ targetUserId, callId, candidate }`
+- `call:end` `{ callId, targetUserId }`
+
+## Server -> Client
+
+- `presence:online`, `presence:offline`
+- `message:new`, `message:updated`, `message:recalled`, `message:delivered`, `message:seen`
+- `typing:start`, `typing:stop`
+- `friend:request`, `friend:accepted`
+- `call:invite`, `call:accept`, `call:reject`, `call:busy`, `call:offer`, `call:answer`, `call:ice`, `call:end`
+
+A call that remains `RINGING` for 30 seconds is automatically marked `MISSED`.
