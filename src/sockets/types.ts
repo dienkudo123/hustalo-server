@@ -1,6 +1,7 @@
 import type { SocketMessageInput } from "../validators/message.validator.js";
 export type Ack<T = unknown> = (response: { ok: true; data?: T } | { ok: false; error: { code: string; message: string } }) => void;
 export interface ClientToServerEvents {
+  "presence:list": (payload: { userIds?: string[] } | undefined, ack?: Ack<{ onlineUserIds: string[] }>) => void;
   "conversation:join": (payload: { conversationId: string }, ack?: Ack) => void;
   "message:send": (payload: SocketMessageInput, ack?: Ack) => void;
   "message:delivered": (payload: { conversationId: string; messageId: string }) => void;
@@ -17,6 +18,7 @@ export interface ClientToServerEvents {
   "call:end": (payload: { callId: string; targetUserId: string }, ack?: Ack) => void;
 }
 export interface ServerToClientEvents {
+  "presence:list": (payload: { onlineUserIds: string[] }) => void;
   "presence:online": (payload: { userId: string }) => void;
   "presence:offline": (payload: { userId: string; lastSeenAt: string }) => void;
   "message:new": (payload: unknown) => void;
