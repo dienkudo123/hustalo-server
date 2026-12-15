@@ -8,10 +8,10 @@ import * as messageService from "../services/message.service.js";
 import * as callService from "../services/call.service.js";
 import { socketMessageSchema } from "../validators/message.validator.js";
 import { setIO } from "./hub.js";
+import { addUserSocket, getOnlineUserIds, getOnlineUsersSnapshot, removeUserSocket } from "./presence.js";
 import { allowSocketAction } from "./rate-limit.js";
 import type { ClientToServerEvents, ServerToClientEvents, SocketData, Ack } from "./types.js";
 
-const onlineSockets = new Map<string, Set<string>>();
 const callTimers = new Map<string, ReturnType<typeof setTimeout>>();
 function clearCallTimer(callId: string) { const timer = callTimers.get(callId); if (timer) clearTimeout(timer); callTimers.delete(callId); }
 function ackError(ack: Ack | undefined, error: unknown) { if (!ack) return; const e = error as any; ack({ ok: false, error: { code: e?.code || "SOCKET_ERROR", message: e?.message || "Socket operation failed" } }); }
@@ -22,8 +22,11 @@ export function initSocket(httpServer: HttpServer) {
   io.use((socket, next) => { try { const token = socket.handshake.auth?.token; if (!token || typeof token !== "string") return next(new Error("AUTH_REQUIRED")); socket.data.userId = verifyAccessToken(token); next(); } catch { next(new Error("INVALID_ACCESS_TOKEN")); } });
   io.on("connection", async (socket) => {
     const userId = socket.data.userId; socket.join(`user:${userId}`);
-    const set = onlineSockets.get(userId) || new Set<string>(); const wasOffline = set.size === 0; set.add(socket.id); onlineSockets.set(userId, set);
+    const { wasOffline } = addUserSocket(userId, socket.id);
+    socket.emit("presence:list", { onlineUserIds: getOnlineUserIds() });
     if (wasOffline) io.emit("presence:online", { userId });
+
+    socket.on("presence:list", (payload, ack) => { ack?.({ ok: true, data: { onlineUserIds: getOnlineUsersSnapshot(payload?.userIds) } }); });
 
     socket.on("conversation:join", async ({ conversationId }, ack) => { try { await assertMember(conversationId, userId); await socket.join(`conversation:${conversationId}`); ack?.({ ok: true }); } catch (e) { ackError(ack, e); } });
     socket.on("message:send", async (payload, ack) => { try { if (!allowSocketAction(`msg:${userId}`)) throw Object.assign(new Error("Too many messages"), { code: "RATE_LIMITED" }); const parsed = socketMessageSchema.parse(payload); const message = await messageService.createMessage(userId, parsed); io.to(`conversation:${parsed.conversationId}`).emit("message:new", message); ack?.({ ok: true, data: message }); } catch (e) { ackError(ack, e); } });
@@ -41,7 +44,7 @@ export function initSocket(httpServer: HttpServer) {
     socket.on("call:ice", p => io.to(`user:${p.targetUserId}`).emit("call:ice", { ...p, fromUserId: userId }));
     socket.on("call:end", async (p, ack) => { try { clearCallTimer(p.callId); const call = await callService.finishCall(p.callId, userId, "COMPLETED"); io.to(`user:${p.targetUserId}`).emit("call:end", { callId: p.callId, fromUserId: userId }); ack?.({ ok: true, data: call }); } catch(e) { ackError(ack,e); } });
 
-    socket.on("disconnect", async () => { const current = onlineSockets.get(userId); current?.delete(socket.id); if (current && current.size === 0) { onlineSockets.delete(userId); const lastSeenAt = new Date(); await User.findByIdAndUpdate(userId, { lastSeenAt }); io.emit("presence:offline", { userId, lastSeenAt: lastSeenAt.toISOString() }); } });
+    socket.on("disconnect", async () => { const { isNowOffline } = removeUserSocket(userId, socket.id); if (isNowOffline) { const lastSeenAt = new Date(); await User.findByIdAndUpdate(userId, { lastSeenAt }); io.emit("presence:offline", { userId, lastSeenAt: lastSeenAt.toISOString() }); } });
   });
   return io;
 }
