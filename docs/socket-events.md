@@ -8,6 +8,7 @@ io(SERVER_URL, { auth: { token: accessToken } });
 
 ## Client -> Server
 
+- `presence:list` `{ userIds?: string[] }` (ack trả `{ ok: true, data: { onlineUserIds } }`)
 - `conversation:join` `{ conversationId }`
 - `message:send` `{ clientMessageId, conversationId, type, content?, file?, replyToMessageId? }`
 - `message:delivered` `{ conversationId, messageId }`
@@ -24,6 +25,7 @@ io(SERVER_URL, { auth: { token: accessToken } });
 
 ## Server -> Client
 
+- `presence:list` `{ onlineUserIds: string[] }` (gửi ngay khi kết nối thành công)
 - `presence:online`, `presence:offline`
 - `message:new`, `message:updated`, `message:recalled`, `message:delivered`, `message:seen`
 - `typing:start`, `typing:stop`
