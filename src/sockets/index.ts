@@ -3,11 +3,11 @@ import { Server } from "socket.io";
 import { env } from "../config/env.js";
 import { verifyAccessToken } from "../utils/jwt.js";
 import { User } from "../models/user.model.js";
-import { assertMember } from "../services/conversation.service.js";
+import { assertMember, listActiveConversationIds } from "../services/conversation.service.js";
 import * as messageService from "../services/message.service.js";
 import * as callService from "../services/call.service.js";
 import { socketMessageSchema } from "../validators/message.validator.js";
-import { setIO } from "./hub.js";
+import { conversationRoom, setIO, userRoom } from "./hub.js";
 import { addUserSocket, getOnlineUserIds, getOnlineUsersSnapshot, removeUserSocket } from "./presence.js";
 import { allowSocketAction } from "./rate-limit.js";
 import type { ClientToServerEvents, ServerToClientEvents, SocketData, Ack } from "./types.js";
@@ -21,14 +21,22 @@ export function initSocket(httpServer: HttpServer) {
   setIO(io);
   io.use((socket, next) => { try { const token = socket.handshake.auth?.token; if (!token || typeof token !== "string") return next(new Error("AUTH_REQUIRED")); socket.data.userId = verifyAccessToken(token); next(); } catch { next(new Error("INVALID_ACCESS_TOKEN")); } });
   io.on("connection", async (socket) => {
-    const userId = socket.data.userId; socket.join(`user:${userId}`);
+    const userId = socket.data.userId;
+    await socket.join(userRoom(userId));
+    try {
+      const conversationIds = await listActiveConversationIds(userId);
+      if (conversationIds.length > 0) {
+        await socket.join(conversationIds.map(conversationRoom));
+      }
+    } catch {}
     const { wasOffline } = addUserSocket(userId, socket.id);
     socket.emit("presence:list", { onlineUserIds: getOnlineUserIds() });
     if (wasOffline) io.emit("presence:online", { userId });
 
     socket.on("presence:list", (payload, ack) => { ack?.({ ok: true, data: { onlineUserIds: getOnlineUsersSnapshot(payload?.userIds) } }); });
 
-    socket.on("conversation:join", async ({ conversationId }, ack) => { try { await assertMember(conversationId, userId); await socket.join(`conversation:${conversationId}`); ack?.({ ok: true }); } catch (e) { ackError(ack, e); } });
+    socket.on("conversation:join", async ({ conversationId }, ack) => { try { await assertMember(conversationId, userId); await socket.join(conversationRoom(conversationId)); ack?.({ ok: true }); } catch (e) { ackError(ack, e); } });
+    socket.on("conversation:leave", async ({ conversationId }, ack) => { try { await socket.leave(conversationRoom(conversationId)); ack?.({ ok: true }); } catch (e) { ackError(ack, e); } });
     socket.on("message:send", async (payload, ack) => { try { if (!allowSocketAction(`msg:${userId}`)) throw Object.assign(new Error("Too many messages"), { code: "RATE_LIMITED" }); const parsed = socketMessageSchema.parse(payload); const message = await messageService.createMessage(userId, parsed); io.to(`conversation:${parsed.conversationId}`).emit("message:new", message); ack?.({ ok: true, data: message }); } catch (e) { ackError(ack, e); } });
     socket.on("message:delivered", async p => { try { await assertMember(p.conversationId, userId); socket.to(`conversation:${p.conversationId}`).emit("message:delivered", { ...p, userId }); } catch {} });
     socket.on("message:seen", async (p, ack) => { try { await messageService.markSeen(userId, p.conversationId, p.messageId); socket.to(`conversation:${p.conversationId}`).emit("message:seen", { ...p, userId }); ack?.({ ok: true }); } catch(e) { ackError(ack,e); } });

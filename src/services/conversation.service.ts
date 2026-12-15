@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/api-error.js";
 import { pairKey } from "../utils/ids.js";
 export async function assertMember(conversationId: string, userId: string) { const m = await ConversationMember.findOne({ conversationId, userId, leftAt: null }); if (!m) throw new ApiError(403, "CONVERSATION_FORBIDDEN", "You are not a member of this conversation"); return m; }
+export async function listActiveConversationIds(userId: string): Promise<string[]> { const memberships = await ConversationMember.find({ userId, leftAt: null }).select("conversationId"); return memberships.map(m => String(m.conversationId)); }
 export async function createDirect(userId: string, targetId: string) {
   if (userId === targetId) throw new ApiError(400, "INVALID_TARGET", "Cannot create direct conversation with yourself");
   if (!await User.exists({ _id: targetId })) throw new ApiError(404, "USER_NOT_FOUND", "User not found");
