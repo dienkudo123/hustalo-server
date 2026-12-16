@@ -18,7 +18,11 @@ export async function history(req: Request<IdParams>, res: Response) {
 export async function search(req: Request<IdParams>, res: Response) {
   res.json({
     success: true,
-    data: await s.search(req.auth!.userId, req.params.id, String(req.query.q || "")),
+    data: await s.search(
+      req.auth!.userId,
+      req.params.id,
+      String(req.query.q || ""),
+    ),
   });
 }
 

@@ -15,11 +15,36 @@ app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false }));
 app.use(rejectNoSqlOperators);
-app.use("/api/v1", rateLimit({ windowMs: 10 * 60_000, limit: 300, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/v1/auth", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }));
+app.use(
+  "/api/v1",
+  rateLimit({
+    windowMs: 10 * 60_000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/v1/auth",
+  rateLimit({
+    windowMs: 60_000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
 app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR)));
-app.get("/api/health", (_req, res) => res.json({ status: "success", message: "HustAlo server is running" }));
+app.get("/api/health", (_req, res) =>
+  res.json({ status: "success", message: "HustAlo server is running" }),
+);
 app.use("/api/v1", routes);
-app.use((_req, res) => res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Route not found" } }));
+app.use((_req, res) =>
+  res
+    .status(404)
+    .json({
+      success: false,
+      error: { code: "NOT_FOUND", message: "Route not found" },
+    }),
+);
 app.use(errorHandler);
 export default app;

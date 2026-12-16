@@ -24,7 +24,10 @@ export async function accept(req: Request<IdParams>, res: Response) {
 }
 
 export async function reject(req: Request<IdParams>, res: Response) {
-  res.json({ success: true, data: await s.reject(req.auth!.userId, req.params.id) });
+  res.json({
+    success: true,
+    data: await s.reject(req.auth!.userId, req.params.id),
+  });
 }
 
 export async function cancel(req: Request<IdParams>, res: Response) {
@@ -33,7 +36,10 @@ export async function cancel(req: Request<IdParams>, res: Response) {
 }
 
 export async function block(req: Request<IdParams>, res: Response) {
-  res.json({ success: true, data: await s.block(req.auth!.userId, req.params.id) });
+  res.json({
+    success: true,
+    data: await s.block(req.auth!.userId, req.params.id),
+  });
 }
 
 export async function unblock(req: Request<IdParams>, res: Response) {
