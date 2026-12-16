@@ -1,6 +1,9 @@
 const onlineSockets = new Map<string, Set<string>>();
 
-export function addUserSocket(userId: string, socketId: string): { wasOffline: boolean; count: number } {
+export function addUserSocket(
+  userId: string,
+  socketId: string,
+): { wasOffline: boolean; count: number } {
   let sockets = onlineSockets.get(userId);
   const wasOffline = !sockets || sockets.size === 0;
   if (!sockets) {
@@ -11,7 +14,10 @@ export function addUserSocket(userId: string, socketId: string): { wasOffline: b
   return { wasOffline, count: sockets.size };
 }
 
-export function removeUserSocket(userId: string, socketId: string): { isNowOffline: boolean; count: number } {
+export function removeUserSocket(
+  userId: string,
+  socketId: string,
+): { isNowOffline: boolean; count: number } {
   const sockets = onlineSockets.get(userId);
   if (!sockets) {
     return { isNowOffline: false, count: 0 };

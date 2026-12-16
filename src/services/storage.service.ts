@@ -13,18 +13,48 @@ function safeName(original: string) {
 export async function saveUploadedFile(file: Express.Multer.File) {
   const key = safeName(file.originalname);
   if (env.STORAGE_PROVIDER === "s3") {
-    if (!env.AWS_S3_BUCKET || !env.AWS_ACCESS_KEY_ID || !env.AWS_SECRET_ACCESS_KEY) {
-      throw new ApiError(500, "S3_NOT_CONFIGURED", "AWS S3 storage is not configured");
+    if (
+      !env.AWS_S3_BUCKET ||
+      !env.AWS_ACCESS_KEY_ID ||
+      !env.AWS_SECRET_ACCESS_KEY
+    ) {
+      throw new ApiError(
+        500,
+        "S3_NOT_CONFIGURED",
+        "AWS S3 storage is not configured",
+      );
     }
     const s3 = new S3Client({
       region: env.AWS_REGION,
-      credentials: { accessKeyId: env.AWS_ACCESS_KEY_ID, secretAccessKey: env.AWS_SECRET_ACCESS_KEY },
+      credentials: {
+        accessKeyId: env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+      },
     });
-    await s3.send(new PutObjectCommand({ Bucket: env.AWS_S3_BUCKET, Key: key, Body: file.buffer, ContentType: file.mimetype }));
-    const base = env.AWS_PUBLIC_BASE_URL || `https://${env.AWS_S3_BUCKET}.s3.${env.AWS_REGION}.amazonaws.com`;
-    return { url: `${base.replace(/\/$/, "")}/${key}`, name: file.originalname, mimeType: file.mimetype, size: file.size };
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: env.AWS_S3_BUCKET,
+        Key: key,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      }),
+    );
+    const base =
+      env.AWS_PUBLIC_BASE_URL ||
+      `https://${env.AWS_S3_BUCKET}.s3.${env.AWS_REGION}.amazonaws.com`;
+    return {
+      url: `${base.replace(/\/$/, "")}/${key}`,
+      name: file.originalname,
+      mimeType: file.mimetype,
+      size: file.size,
+    };
   }
   await fs.mkdir(env.UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(env.UPLOAD_DIR, key), file.buffer);
-  return { url: `/uploads/${key}`, name: file.originalname, mimeType: file.mimetype, size: file.size };
+  return {
+    url: `/uploads/${key}`,
+    name: file.originalname,
+    mimeType: file.mimetype,
+    size: file.size,
+  };
 }

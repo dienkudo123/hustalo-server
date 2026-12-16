@@ -22,10 +22,18 @@ export async function direct(req: Request, res: Response) {
 }
 
 export async function group(req: Request, res: Response) {
-  const data = await s.createGroup(req.auth!.userId, req.body.name, req.body.memberIds);
+  const data = await s.createGroup(
+    req.auth!.userId,
+    req.body.name,
+    req.body.memberIds,
+  );
   const conversationId = String(data.conversation._id);
   const memberIds = new Set<string>([req.auth!.userId, ...req.body.memberIds]);
-  await Promise.all(Array.from(memberIds).map((uid) => joinUserToConversationRoom(uid, conversationId)));
+  await Promise.all(
+    Array.from(memberIds).map((uid) =>
+      joinUserToConversationRoom(uid, conversationId),
+    ),
+  );
   res.status(201).json({
     success: true,
     data,
@@ -54,9 +62,15 @@ export async function update(req: Request<IdParams>, res: Response) {
 }
 
 export async function addMembers(req: Request<IdParams>, res: Response) {
-  const data = await s.addMembers(req.params.id, req.auth!.userId, req.body.userIds);
+  const data = await s.addMembers(
+    req.params.id,
+    req.auth!.userId,
+    req.body.userIds,
+  );
   const addedUserIds: string[] = Array.from(new Set(req.body.userIds));
-  await Promise.all(addedUserIds.map((uid) => joinUserToConversationRoom(uid, req.params.id)));
+  await Promise.all(
+    addedUserIds.map((uid) => joinUserToConversationRoom(uid, req.params.id)),
+  );
   emitToConversation(req.params.id, "conversation:member_added", {
     conversationId: req.params.id,
     userIds: addedUserIds,

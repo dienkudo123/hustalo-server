@@ -1,2 +1,14 @@
-import { Router } from "express"; import * as c from "../controllers/user.controller.js"; import { requireAuth } from "../middlewares/auth.middleware.js"; import { validateBody } from "../middlewares/validate.middleware.js"; import { updateProfileSchema } from "../validators/user.validator.js"; import { uploadImage } from "../config/upload.js";
-const r=Router(); r.use(requireAuth); r.get("/me", c.me); r.patch("/me", validateBody(updateProfileSchema), c.update); r.post("/me/avatar", uploadImage.single("avatar"), c.avatar); r.get("/", c.search); r.get("/:id", c.getUser); export default r;
+import { Router } from "express";
+import * as c from "../controllers/user.controller.js";
+import { requireAuth } from "../middlewares/auth.middleware.js";
+import { validateBody } from "../middlewares/validate.middleware.js";
+import { updateProfileSchema } from "../validators/user.validator.js";
+import { uploadImage } from "../config/upload.js";
+const r = Router();
+r.use(requireAuth);
+r.get("/me", c.me);
+r.patch("/me", validateBody(updateProfileSchema), c.update);
+r.post("/me/avatar", uploadImage.single("avatar"), c.avatar);
+r.get("/", c.search);
+r.get("/:id", c.getUser);
+export default r;

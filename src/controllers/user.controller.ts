@@ -14,7 +14,10 @@ export async function getUser(req: Request<IdParams>, res: Response) {
 export async function search(req: Request, res: Response) {
   res.json({
     success: true,
-    data: await service.searchUsers(String(req.query.keyword || ""), req.auth!.userId),
+    data: await service.searchUsers(
+      String(req.query.keyword || ""),
+      req.auth!.userId,
+    ),
   });
 }
 
