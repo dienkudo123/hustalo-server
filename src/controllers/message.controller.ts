@@ -37,3 +37,13 @@ export async function revoke(req: Request<IdParams>, res: Response) {
   emitToConversation(String(m.conversationId), "message:recalled", m);
   res.json({ success: true, data: m });
 }
+
+export async function react(req: Request<IdParams>, res: Response) {
+  const m = await s.toggleReaction(
+    req.auth!.userId,
+    req.params.id,
+    req.body.emoji,
+  );
+  emitToConversation(String(m.conversationId), "message:reacted", m);
+  res.json({ success: true, data: m });
+}

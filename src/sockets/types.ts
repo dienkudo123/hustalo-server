@@ -15,6 +15,10 @@ export interface ClientToServerEvents {
     ack?: Ack,
   ) => void;
   "message:send": (payload: SocketMessageInput, ack?: Ack) => void;
+  "message:react": (
+    payload: { messageId: string; emoji: string },
+    ack?: Ack,
+  ) => void;
   "message:delivered": (payload: {
     conversationId: string;
     messageId: string;
@@ -72,6 +76,7 @@ export interface ServerToClientEvents {
   "message:new": (payload: unknown) => void;
   "message:updated": (payload: unknown) => void;
   "message:recalled": (payload: unknown) => void;
+  "message:reacted": (payload: unknown) => void;
   "message:delivered": (payload: {
     conversationId: string;
     messageId: string;
