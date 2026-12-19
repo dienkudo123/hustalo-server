@@ -33,6 +33,15 @@ const messageSchema = new Schema(
     },
     editedAt: { type: Date, default: null },
     recalledAt: { type: Date, default: null },
+    reactions: {
+      type: [
+        {
+          emoji: { type: String, required: true },
+          userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true },
 );
