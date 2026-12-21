@@ -1,6 +1,6 @@
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/api-error.js";
-import { publicUser } from "./auth.service.js";
+import { buildExactIgnoreCaseRegex, publicUser } from "./auth.service.js";
 export async function getMe(userId: string) {
   const u = await User.findById(userId);
   if (!u) throw new ApiError(404, "USER_NOT_FOUND", "User not found");
@@ -36,6 +36,18 @@ export async function updateProfile(
       409,
       "USERNAME_ALREADY_EXISTS",
       "Username already exists",
+    );
+  if (
+    input.displayName &&
+    (await User.exists({
+      displayName: buildExactIgnoreCaseRegex(input.displayName),
+      _id: { $ne: userId },
+    }))
+  )
+    throw new ApiError(
+      409,
+      "DISPLAY_NAME_ALREADY_EXISTS",
+      "Display name already exists",
     );
   const u = await User.findByIdAndUpdate(userId, input, { new: true });
   if (!u) throw new ApiError(404, "USER_NOT_FOUND", "User not found");

@@ -1,5 +1,17 @@
 import type { Request, Response } from "express";
 import * as service from "../services/auth.service.js";
+export async function checkAvailability(req: Request, res: Response) {
+  const username =
+    typeof req.query.username === "string" ? req.query.username : undefined;
+  const displayName =
+    typeof req.query.displayName === "string"
+      ? req.query.displayName
+      : undefined;
+  res.json({
+    success: true,
+    data: await service.checkAvailability({ username, displayName }),
+  });
+}
 export async function register(req: Request, res: Response) {
   res
     .status(201)

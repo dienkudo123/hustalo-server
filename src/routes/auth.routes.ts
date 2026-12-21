@@ -7,6 +7,7 @@ import {
   registerSchema,
 } from "../validators/auth.validator.js";
 const r = Router();
+r.get("/check-availability", c.checkAvailability);
 r.post("/register", validateBody(registerSchema), c.register);
 r.post("/login", validateBody(loginSchema), c.login);
 r.post("/refresh", validateBody(refreshSchema), c.refresh);
