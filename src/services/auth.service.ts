@@ -27,6 +27,27 @@ async function tokens(userId: string) {
   });
   return { accessToken, refreshToken };
 }
+export function buildExactIgnoreCaseRegex(value: string): RegExp {
+  const escaped = value.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${escaped}$`, "i");
+}
+export async function checkAvailability(input: {
+  username?: string;
+  displayName?: string;
+}) {
+  const result: { usernameAvailable?: boolean; displayNameAvailable?: boolean } =
+    {};
+  if (input.username?.trim()) {
+    const normalized = input.username.trim().toLowerCase();
+    result.usernameAvailable = !(await User.exists({ username: normalized }));
+  }
+  if (input.displayName?.trim()) {
+    result.displayNameAvailable = !(await User.exists({
+      displayName: buildExactIgnoreCaseRegex(input.displayName),
+    }));
+  }
+  return result;
+}
 export async function register(input: RegisterInput) {
   if (await User.exists({ email: input.email }))
     throw new ApiError(409, "EMAIL_ALREADY_EXISTS", "Email already exists");
@@ -35,6 +56,16 @@ export async function register(input: RegisterInput) {
       409,
       "USERNAME_ALREADY_EXISTS",
       "Username already exists",
+    );
+  if (
+    await User.exists({
+      displayName: buildExactIgnoreCaseRegex(input.displayName),
+    })
+  )
+    throw new ApiError(
+      409,
+      "DISPLAY_NAME_ALREADY_EXISTS",
+      "Display name already exists",
     );
   const { password, ...userData } = input;
   const user = await User.create({
