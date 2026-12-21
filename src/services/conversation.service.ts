@@ -174,3 +174,48 @@ export async function removeMember(
   target.leftAt = new Date();
   await target.save();
 }
+export interface ActiveMemberLike {
+  userId: unknown;
+  joinedAt?: Date | string | null;
+}
+/** Chọn thành viên tham gia sớm nhất còn lại để kế nhiệm quyền trưởng nhóm. */
+export function pickNextOwner(
+  members: readonly ActiveMemberLike[],
+  leavingUserId: string,
+): string | null {
+  const candidates = members
+    .filter((item) => String(item.userId) !== leavingUserId)
+    .sort((a, b) => {
+      const ta = a.joinedAt ? new Date(a.joinedAt).getTime() : 0;
+      const tb = b.joinedAt ? new Date(b.joinedAt).getTime() : 0;
+      if (ta !== tb) return ta - tb;
+      return String(a.userId).localeCompare(String(b.userId));
+    });
+  const next = candidates[0];
+  return next ? String(next.userId) : null;
+}
+export async function leaveGroup(id: string, userId: string) {
+  const m = await assertMember(id, userId);
+  const c = await Conversation.findById(id);
+  if (!c)
+    throw new ApiError(404, "CONVERSATION_NOT_FOUND", "Conversation not found");
+  if (c.type !== "GROUP")
+    throw new ApiError(400, "GROUP_REQUIRED", "Group conversation required");
+  m.leftAt = new Date();
+  await m.save();
+  let newOwnerId: string | null = null;
+  if (m.role === "OWNER") {
+    const remaining = await ConversationMember.find({
+      conversationId: id,
+      leftAt: null,
+    }).sort({ joinedAt: 1 });
+    newOwnerId = pickNextOwner(remaining, userId);
+    if (newOwnerId) {
+      await ConversationMember.updateOne(
+        { conversationId: id, userId: newOwnerId, leftAt: null },
+        { $set: { role: "OWNER" } },
+      );
+    }
+  }
+  return { left: true, newOwnerId };
+}

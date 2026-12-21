@@ -94,3 +94,16 @@ export async function removeMember(req: Request<IdUserParams>, res: Response) {
   emitToUser(req.params.userId, "conversation:member_removed", payload);
   res.json({ success: true });
 }
+
+export async function leaveGroup(req: Request<IdParams>, res: Response) {
+  const data = await s.leaveGroup(req.params.id, req.auth!.userId);
+  await removeUserFromConversationRoom(req.auth!.userId, req.params.id);
+  const payload = {
+    conversationId: req.params.id,
+    userId: req.auth!.userId,
+    removedBy: req.auth!.userId,
+  };
+  emitToConversation(req.params.id, "conversation:member_removed", payload);
+  emitToUser(req.auth!.userId, "conversation:member_removed", payload);
+  res.json({ success: true, data });
+}

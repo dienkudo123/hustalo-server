@@ -20,4 +20,5 @@ r.get("/:id", c.get);
 r.patch("/:id", validateBody(updateConversationSchema), c.update);
 r.post("/:id/members", validateBody(addMembersSchema), c.addMembers);
 r.delete("/:id/members/:userId", c.removeMember);
+r.post("/:id/leave", c.leaveGroup);
 export default r;
