@@ -16,6 +16,12 @@ export async function listRequests(userId: string) {
     .populate("requesterId", "username displayName avatarUrl")
     .sort({ createdAt: -1 });
 }
+export async function listBlocked(userId: string) {
+  return Friendship.find({ status: "BLOCKED", blockedBy: userId })
+    .populate("requesterId", "username displayName avatarUrl lastSeenAt")
+    .populate("addresseeId", "username displayName avatarUrl lastSeenAt")
+    .sort({ updatedAt: -1 });
+}
 export async function requestFriend(userId: string, targetId: string) {
   if (userId === targetId)
     throw new ApiError(400, "INVALID_TARGET", "Cannot add yourself");

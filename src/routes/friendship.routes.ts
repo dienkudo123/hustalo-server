@@ -7,6 +7,7 @@ const r = Router();
 r.use(requireAuth);
 r.get("/", c.list);
 r.get("/requests", c.requests);
+r.get("/blocked", c.blocked);
 r.post("/requests", validateBody(friendRequestSchema), c.create);
 r.patch("/requests/:id/accept", c.accept);
 r.patch("/requests/:id/reject", c.reject);

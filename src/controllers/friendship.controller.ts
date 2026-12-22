@@ -11,6 +11,10 @@ export async function requests(req: Request, res: Response) {
   res.json({ success: true, data: await s.listRequests(req.auth!.userId) });
 }
 
+export async function blocked(req: Request, res: Response) {
+  res.json({ success: true, data: await s.listBlocked(req.auth!.userId) });
+}
+
 export async function create(req: Request, res: Response) {
   const f = await s.requestFriend(req.auth!.userId, req.body.userId);
   emitToUser(req.body.userId, "friend:request", f);
