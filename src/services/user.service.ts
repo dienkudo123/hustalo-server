@@ -53,7 +53,7 @@ export async function updateProfile(
   if (!u) throw new ApiError(404, "USER_NOT_FOUND", "User not found");
   return publicUser(u);
 }
-export async function setAvatar(userId: string, avatarUrl: string) {
+export async function setAvatar(userId: string, avatarUrl: string | null) {
   const u = await User.findByIdAndUpdate(userId, { avatarUrl }, { new: true });
   if (!u) throw new ApiError(404, "USER_NOT_FOUND", "User not found");
   return publicUser(u);
