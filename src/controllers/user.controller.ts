@@ -43,3 +43,10 @@ export async function avatar(req: Request, res: Response) {
     data: await service.setAvatar(req.auth!.userId, uploaded.url),
   });
 }
+
+export async function removeAvatar(req: Request, res: Response) {
+  res.json({
+    success: true,
+    data: await service.setAvatar(req.auth!.userId, null),
+  });
+}

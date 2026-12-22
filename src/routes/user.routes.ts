@@ -9,6 +9,7 @@ r.use(requireAuth);
 r.get("/me", c.me);
 r.patch("/me", validateBody(updateProfileSchema), c.update);
 r.post("/me/avatar", uploadImage.single("avatar"), c.avatar);
+r.delete("/me/avatar", c.removeAvatar);
 r.get("/", c.search);
 r.get("/:id", c.getUser);
 export default r;
