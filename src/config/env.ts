@@ -21,6 +21,15 @@ const envSchema = z.object({
   TURN_URL: z.string().default("turn:localhost:3478"),
   TURN_SECRET: z.string().default("development-turn-secret"),
   TURN_TTL_SECONDS: z.coerce.number().int().positive().default(86400),
+  SMTP_HOST: z.string().default("smtp.gmail.com"),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z.string().default(""),
+  SMTP_PASS: z.string().default(""),
+  SMTP_FROM: z.string().default(""),
+  REQUIRE_EMAIL_OTP: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -12,6 +12,18 @@ export async function checkAvailability(req: Request, res: Response) {
     data: await service.checkAvailability({ username, displayName }),
   });
 }
+export async function sendOtp(req: Request, res: Response) {
+  res.json({
+    success: true,
+    data: await service.sendRegisterOtp(req.body.email),
+  });
+}
+export async function verifyOtp(req: Request, res: Response) {
+  res.json({
+    success: true,
+    data: await service.verifyRegisterOtp(req.body.email, req.body.code),
+  });
+}
 export async function register(req: Request, res: Response) {
   res
     .status(201)

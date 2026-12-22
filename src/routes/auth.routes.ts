@@ -5,9 +5,13 @@ import {
   loginSchema,
   refreshSchema,
   registerSchema,
+  sendOtpSchema,
+  verifyOtpSchema,
 } from "../validators/auth.validator.js";
 const r = Router();
 r.get("/check-availability", c.checkAvailability);
+r.post("/send-otp", validateBody(sendOtpSchema), c.sendOtp);
+r.post("/verify-otp", validateBody(verifyOtpSchema), c.verifyOtp);
 r.post("/register", validateBody(registerSchema), c.register);
 r.post("/login", validateBody(loginSchema), c.login);
 r.post("/refresh", validateBody(refreshSchema), c.refresh);
