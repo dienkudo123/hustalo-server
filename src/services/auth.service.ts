@@ -198,6 +198,31 @@ export async function refresh(refreshToken: string) {
 export async function logout(refreshToken: string) {
   await Session.deleteOne({ refreshTokenHash: hashRefreshToken(refreshToken) });
 }
+export async function changePassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string,
+) {
+  const user = await User.findById(userId).select("+passwordHash");
+  if (!user) throw new ApiError(404, "USER_NOT_FOUND", "User not found");
+  if (!(await comparePassword(currentPassword, user.passwordHash))) {
+    throw new ApiError(
+      401,
+      "INVALID_CURRENT_PASSWORD",
+      "Current password is incorrect",
+    );
+  }
+  if (currentPassword === newPassword) {
+    throw new ApiError(
+      400,
+      "SAME_PASSWORD",
+      "New password must differ from current password",
+    );
+  }
+  user.passwordHash = await hashPassword(newPassword);
+  await user.save();
+  return { changed: true };
+}
 export function publicUser(user: any) {
   return {
     id: String(user._id),

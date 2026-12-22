@@ -15,5 +15,9 @@ export const verifyOtpSchema = z.object({
 });
 export const loginSchema = z.object({ email: z.string().email().trim().toLowerCase(), password: z.string().min(1) });
 export const refreshSchema = z.object({ refreshToken: z.string().min(1) });
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8).max(64),
+});
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

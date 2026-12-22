@@ -42,3 +42,13 @@ export async function logout(req: Request, res: Response) {
   await service.logout(req.body.refreshToken);
   res.json({ success: true });
 }
+export async function changePassword(req: Request, res: Response) {
+  res.json({
+    success: true,
+    data: await service.changePassword(
+      req.auth!.userId,
+      req.body.currentPassword,
+      req.body.newPassword,
+    ),
+  });
+}

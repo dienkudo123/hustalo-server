@@ -1,7 +1,9 @@
 import { Router } from "express";
 import * as c from "../controllers/auth.controller.js";
+import { requireAuth } from "../middlewares/auth.middleware.js";
 import { validateBody } from "../middlewares/validate.middleware.js";
 import {
+  changePasswordSchema,
   loginSchema,
   refreshSchema,
   registerSchema,
@@ -16,4 +18,10 @@ r.post("/register", validateBody(registerSchema), c.register);
 r.post("/login", validateBody(loginSchema), c.login);
 r.post("/refresh", validateBody(refreshSchema), c.refresh);
 r.post("/logout", validateBody(refreshSchema), c.logout);
+r.post(
+  "/change-password",
+  requireAuth,
+  validateBody(changePasswordSchema),
+  c.changePassword,
+);
 export default r;
