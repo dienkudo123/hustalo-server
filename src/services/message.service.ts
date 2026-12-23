@@ -111,9 +111,48 @@ export async function revoke(userId: string, messageId: string) {
     );
   m.content = null;
   m.file = undefined as any;
+  m.reactions = [] as any;
   m.recalledAt = new Date();
   await m.save();
   return m;
+}
+export interface ReactionItem {
+  emoji: string;
+  userId: string;
+}
+export function applyReactionToggle(
+  current: readonly { emoji: string; userId: unknown }[],
+  userId: string,
+  emoji: string,
+): { reactions: ReactionItem[]; added: boolean } {
+  const normalized: ReactionItem[] = current.map((r) => ({
+    emoji: r.emoji,
+    userId: String(r.userId),
+  }));
+  const idx = normalized.findIndex(
+    (r) => r.userId === userId && r.emoji === emoji,
+  );
+  if (idx >= 0) {
+    normalized.splice(idx, 1);
+    return { reactions: normalized, added: false };
+  }
+  normalized.push({ emoji, userId });
+  return { reactions: normalized, added: true };
+}
+export async function toggleReaction(
+  userId: string,
+  messageId: string,
+  emoji: string,
+) {
+  const m = await Message.findById(messageId);
+  if (!m) throw new ApiError(404, "MESSAGE_NOT_FOUND", "Message not found");
+  await assertMember(String(m.conversationId), userId);
+  if (m.recalledAt)
+    throw new ApiError(409, "MESSAGE_RECALLED", "Message was recalled");
+  const { reactions } = applyReactionToggle(m.reactions ?? [], userId, emoji);
+  m.set("reactions", reactions);
+  await m.save();
+  return m.populate("senderId", "username displayName avatarUrl");
 }
 export async function markSeen(
   userId: string,

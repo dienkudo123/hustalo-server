@@ -9,7 +9,10 @@ import {
 } from "../services/conversation.service.js";
 import * as messageService from "../services/message.service.js";
 import * as callService from "../services/call.service.js";
-import { socketMessageSchema } from "../validators/message.validator.js";
+import {
+  reactMessageSchema,
+  socketMessageSchema,
+} from "../validators/message.validator.js";
 import { conversationRoom, setIO, userRoom } from "./hub.js";
 import {
   addUserSocket,
@@ -109,6 +112,27 @@ export function initSocket(httpServer: HttpServer) {
         const message = await messageService.createMessage(userId, parsed);
         io.to(`conversation:${parsed.conversationId}`).emit(
           "message:new",
+          message,
+        );
+        ack?.({ ok: true, data: message });
+      } catch (e) {
+        ackError(ack, e);
+      }
+    });
+    socket.on("message:react", async (payload, ack) => {
+      try {
+        if (!allowSocketAction(`react:${userId}`))
+          throw Object.assign(new Error("Too many reactions"), {
+            code: "RATE_LIMITED",
+          });
+        const parsed = reactMessageSchema.parse({ emoji: payload?.emoji });
+        const message = await messageService.toggleReaction(
+          userId,
+          payload.messageId,
+          parsed.emoji,
+        );
+        io.to(conversationRoom(String(message.conversationId))).emit(
+          "message:reacted",
           message,
         );
         ack?.({ ok: true, data: message });

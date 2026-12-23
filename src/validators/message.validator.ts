@@ -1,5 +1,6 @@
 import { z } from "zod";
 export const editMessageSchema = z.object({ content: z.string().trim().min(1).max(10000) });
+export const reactMessageSchema = z.object({ emoji: z.string().trim().min(1).max(16) });
 export const socketMessageSchema = z.object({
   clientMessageId: z.string().min(1).max(100),
   conversationId: z.string().min(1),
