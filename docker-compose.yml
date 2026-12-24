@@ -5,7 +5,7 @@ services:
     volumes:
       - mongo_data:/data/db
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
 
   coturn:
     image: coturn/coturn:latest
@@ -24,7 +24,7 @@ services:
     depends_on:
       - mongo
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     volumes:
       - uploads:/app/uploads
 

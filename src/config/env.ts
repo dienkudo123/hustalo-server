@@ -4,6 +4,8 @@ import { z } from "zod";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
+  // Số reverse proxy đứng trước server (Caddy/Nginx = 1). 0 = không tin X-Forwarded-For.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CLIENT_URL: z.string().default("http://localhost:5173"),
   MONGODB_URI: z.string().min(1),
   JWT_ACCESS_SECRET: z.string().min(32),

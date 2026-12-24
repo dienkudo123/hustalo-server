@@ -1,0 +1,27 @@
+# HTTPS: Caddy tự xin và gia hạn chứng chỉ Let's Encrypt cho DOMAIN (cần mở cổng 80 và 443).
+{$DOMAIN} {
+	encode zstd gzip
+
+	request_body {
+		max_size 30MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Tệp người dùng tải lên nằm cùng tên miền với ứng dụng: không cho chạy script bên trong.
+	header /uploads/* >Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'"
+
+	@backend path /api/* /uploads/* /socket.io/*
+	handle @backend {
+		reverse_proxy server:5000
+	}
+
+	handle {
+		reverse_proxy client:8080
+	}
+}

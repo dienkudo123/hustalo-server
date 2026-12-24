@@ -1,0 +1,95 @@
+# Chạy toàn bộ HustAlo trên một máy chủ Linux. Xem README.md trong thư mục này.
+# Chỉ Caddy (80/443) và coturn (3478, 49160-49200) mở ra Internet; MongoDB và server chỉ ở mạng nội bộ.
+name: hustalo-prod
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  caddy:
+    <<: *common
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?Chay ./setup.sh truoc}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      server: { condition: service_healthy }
+      client: { condition: service_started }
+
+  client:
+    <<: *common
+    build: ${CLIENT_DIR:-../../HustAlo-client}
+
+  server:
+    <<: *common
+    build: ..
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TRUST_PROXY: 1
+      CLIENT_URL: https://${DOMAIN}
+      MONGODB_URI: mongodb://mongo:27017/hustalo
+      UPLOAD_DIR: uploads
+      TURN_URL: turn:${DOMAIN}:3478
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    <<: *common
+    image: mongo:8
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  coturn:
+    <<: *common
+    image: coturn/coturn:4.6
+    network_mode: host
+    command:
+      - --log-file=stdout
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --fingerprint
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?Chay ./setup.sh truoc}
+      - --realm=${DOMAIN}
+      - --external-ip=${TURN_EXTERNAL_IP:?Chay ./setup.sh truoc}
+      - --user-quota=12
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      # Không cho dùng TURN để truy cập mạng nội bộ của máy chủ.
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mongo_data:
+  uploads:
