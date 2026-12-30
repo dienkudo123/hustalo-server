@@ -1,5 +1,7 @@
 import { CallLog } from "../models/call-log.model.js";
 import { ApiError } from "../utils/api-error.js";
+import { pairKey } from "../utils/ids.js";
+import { assertPairNotBlocked } from "./friendship.service.js";
 export async function listCalls(userId: string, missedOnly = false) {
   const query: any = { $or: [{ callerId: userId }, { receiverId: userId }] };
   if (missedOnly)
@@ -17,6 +19,7 @@ export async function createCall(
 ) {
   if (callerId === receiverId)
     throw new ApiError(400, "INVALID_TARGET", "Cannot call yourself");
+  await assertPairNotBlocked(pairKey(callerId, receiverId));
   return CallLog.create({
     callerId,
     receiverId,

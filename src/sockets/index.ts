@@ -5,6 +5,7 @@ import { verifyAccessToken } from "../utils/jwt.js";
 import { User } from "../models/user.model.js";
 import {
   assertMember,
+  assertNotBlockedInDirect,
   listActiveConversationIds,
 } from "../services/conversation.service.js";
 import * as messageService from "../services/message.service.js";
@@ -162,6 +163,7 @@ export function initSocket(httpServer: HttpServer) {
     socket.on("typing:start", async (p) => {
       try {
         await assertMember(p.conversationId, userId);
+        await assertNotBlockedInDirect(p.conversationId);
         socket
           .to(`conversation:${p.conversationId}`)
           .emit("typing:start", { ...p, userId });

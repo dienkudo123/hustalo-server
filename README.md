@@ -4,7 +4,7 @@ Backend cho hệ thống nhắn tin/gọi điện HustAlo. Stack: Node.js, Expre
 
 ## Chức năng đã cài
 
-- Auth: register/login/refresh/logout, access JWT + refresh session rotation
+- Auth: register/login/refresh/logout, access JWT + refresh session rotation (refresh token trong cookie `HttpOnly`, `SameSite=Strict`)
 - User: profile, search, update, avatar upload
 - Friendship: list/request/accept/reject/cancel/block/unblock
 - Conversation: direct/group/list/detail/update/add-remove member

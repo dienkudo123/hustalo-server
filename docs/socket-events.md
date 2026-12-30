@@ -35,4 +35,6 @@ io(SERVER_URL, { auth: { token: accessToken } });
 - `conversation:member_removed` `{ conversationId, userId, removedBy }`
 - `call:invite`, `call:accept`, `call:reject`, `call:busy`, `call:offer`, `call:answer`, `call:ice`, `call:end`
 
+Khi một trong hai người đã chặn người kia, `message:send` và `message:react` trong hội thoại 1-1 và `call:invite` trả ACK lỗi `USER_BLOCKED`; `typing:start` không được chuyển tiếp. Nhóm chung không bị ảnh hưởng.
+
 A call that remains `RINGING` for 30 seconds is automatically marked `MISSED`.

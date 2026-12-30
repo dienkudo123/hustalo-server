@@ -3,7 +3,10 @@ import { Conversation } from "../models/conversation.model.js";
 import { ConversationMember } from "../models/conversation-member.model.js";
 import { ApiError } from "../utils/api-error.js";
 import { decodeCursor, encodeCursor } from "../utils/pagination.js";
-import { assertMember } from "./conversation.service.js";
+import {
+  assertMember,
+  assertNotBlockedInDirect,
+} from "./conversation.service.js";
 import type { SocketMessageInput } from "../validators/message.validator.js";
 export async function createMessage(userId: string, input: SocketMessageInput) {
   await assertMember(input.conversationId, userId);
@@ -20,6 +23,7 @@ export async function createMessage(userId: string, input: SocketMessageInput) {
     clientMessageId: input.clientMessageId,
   });
   if (existing) return existing;
+  await assertNotBlockedInDirect(input.conversationId);
   const msg = await Message.create({
     ...input,
     senderId: userId,
@@ -89,6 +93,7 @@ export async function edit(userId: string, messageId: string, content: string) {
       "EDIT_WINDOW_EXPIRED",
       "Message can only be edited within 15 minutes",
     );
+  await assertNotBlockedInDirect(String(m.conversationId));
   m.content = content;
   m.editedAt = new Date();
   await m.save();
@@ -149,6 +154,7 @@ export async function toggleReaction(
   await assertMember(String(m.conversationId), userId);
   if (m.recalledAt)
     throw new ApiError(409, "MESSAGE_RECALLED", "Message was recalled");
+  await assertNotBlockedInDirect(String(m.conversationId));
   const { reactions } = applyReactionToggle(m.reactions ?? [], userId, emoji);
   m.set("reactions", reactions);
   await m.save();

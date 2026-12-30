@@ -5,7 +5,6 @@ import { validateBody } from "../middlewares/validate.middleware.js";
 import {
   changePasswordSchema,
   loginSchema,
-  refreshSchema,
   registerSchema,
   sendOtpSchema,
   verifyOtpSchema,
@@ -16,8 +15,8 @@ r.post("/send-otp", validateBody(sendOtpSchema), c.sendOtp);
 r.post("/verify-otp", validateBody(verifyOtpSchema), c.verifyOtp);
 r.post("/register", validateBody(registerSchema), c.register);
 r.post("/login", validateBody(loginSchema), c.login);
-r.post("/refresh", validateBody(refreshSchema), c.refresh);
-r.post("/logout", validateBody(refreshSchema), c.logout);
+r.post("/refresh", c.refresh);
+r.post("/logout", c.logout);
 r.post(
   "/change-password",
   requireAuth,
