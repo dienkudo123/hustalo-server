@@ -6,7 +6,7 @@
 1. Ubuntu EC2, install Docker + Docker Compose plugin.
 2. Open TCP 80/443, TCP+UDP 3478, and coturn relay range 49160-49200 in Security Group.
 3. Point domain DNS A record to EC2 public IP.
-4. Copy `.env.example` -> `.env`; use strong JWT/TURN secrets.
+4. Copy `.env.example` -> `.env`; use strong JWT/TURN secrets. Production requires `REQUIRE_EMAIL_OTP=true`, `SMTP_USER` and `SMTP_PASS`; the server refuses to start without them.
 5. Set the same TURN shared secret in `.env` and `coturn/turnserver.conf`.
 6. Run `docker compose up -d --build`.
 7. Install Nginx on host and copy `nginx/hustalo.conf` to `/etc/nginx/sites-available/hustalo`; replace `YOUR_DOMAIN`.

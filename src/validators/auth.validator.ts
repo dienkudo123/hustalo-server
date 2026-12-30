@@ -14,7 +14,6 @@ export const verifyOtpSchema = z.object({
   code: z.string().trim().regex(/^\d{6}$/),
 });
 export const loginSchema = z.object({ email: z.string().email().trim().toLowerCase(), password: z.string().min(1) });
-export const refreshSchema = z.object({ refreshToken: z.string().min(1) });
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(8).max(64),

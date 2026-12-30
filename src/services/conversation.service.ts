@@ -3,6 +3,7 @@ import { ConversationMember } from "../models/conversation-member.model.js";
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/api-error.js";
 import { pairKey } from "../utils/ids.js";
+import { assertPairNotBlocked } from "./friendship.service.js";
 export async function assertMember(conversationId: string, userId: string) {
   const m = await ConversationMember.findOne({
     conversationId,
@@ -16,6 +17,14 @@ export async function assertMember(conversationId: string, userId: string) {
       "You are not a member of this conversation",
     );
   return m;
+}
+/** Hội thoại 1-1 mà một bên đã chặn bên kia → 403 USER_BLOCKED. Nhóm không bị ảnh hưởng. */
+export async function assertNotBlockedInDirect(conversationId: string) {
+  const c = await Conversation.findById(conversationId).select(
+    "type directKey",
+  );
+  if (c?.type === "DIRECT" && c.directKey)
+    await assertPairNotBlocked(c.directKey);
 }
 export async function listActiveConversationIds(
   userId: string,

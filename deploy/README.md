@@ -51,6 +51,7 @@ git clone https://github.com/Danghoa894/HustAlo-client.git
 
 cd hustalo-server/deploy
 bash setup.sh ten-mien-cua-ban      # tạo .env với secret ngẫu nhiên
+nano .env                          # điền SMTP_USER, SMTP_PASS (mục 3)
 docker compose up -d --build
 docker compose ps                  # server và mongo phải là "healthy"
 ```
@@ -59,13 +60,13 @@ Mở `https://ten-mien-cua-ban`. Lần đầu Caddy cần khoảng một phút �
 
 Hai repository phải nằm cạnh nhau. Nếu để client ở nơi khác, thêm `CLIENT_DIR=/duong/dan` vào `.env`.
 
-## 3. Bật OTP email (nên làm)
+## 3. OTP email (bắt buộc)
 
 1. Bật xác minh hai bước cho tài khoản Gmail gửi thư, rồi tạo App Password.
-2. Sửa `.env`: điền `SMTP_USER`, `SMTP_PASS` và đặt `REQUIRE_EMAIL_OTP=true`.
+2. Điền `SMTP_USER` và `SMTP_PASS` trong `.env`.
 3. Chạy `docker compose up -d`.
 
-Chỉ bật `REQUIRE_EMAIL_OTP` khi đã điền SMTP; nếu không sẽ không ai đăng ký được. Một số nhà cung cấp chặn cổng gửi thư 465.
+Bộ cấu hình này luôn bật `REQUIRE_EMAIL_OTP`; thiếu SMTP thì `docker compose` báo lỗi và không khởi động. Một số nhà cung cấp chặn cổng gửi thư 465.
 
 ## 4. Kiểm tra sau khi chạy
 
@@ -106,4 +107,3 @@ docker compose exec -T mongo mongorestore --archive --gzip --drop < backup/db-NG
 
 - Chỉ chạy được **một** tiến trình server, vì trạng thái trực tuyến lưu trong RAM.
 - Ai có đường dẫn đều mở được tệp trong `/uploads`.
-- Chặn người dùng chưa áp dụng cho tin nhắn và cuộc gọi.

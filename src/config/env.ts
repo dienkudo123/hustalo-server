@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { z } from "zod";
 
-const envSchema = z.object({
+export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
   // Số reverse proxy đứng trước server (Caddy/Nginx = 1). 0 = không tin X-Forwarded-For.
@@ -32,6 +32,22 @@ const envSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+}).superRefine((v, ctx) => {
+  // Production bắt buộc xác thực email; development/test vẫn tùy chọn để chạy được khi chưa có SMTP.
+  if (v.NODE_ENV !== "production") return;
+  if (!v.REQUIRE_EMAIL_OTP)
+    ctx.addIssue({
+      code: "custom",
+      path: ["REQUIRE_EMAIL_OTP"],
+      message: "Must be true in production",
+    });
+  for (const key of ["SMTP_USER", "SMTP_PASS"] as const)
+    if (!v[key].trim())
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: "Required in production to send email OTP",
+      });
 });
 
 const parsed = envSchema.safeParse(process.env);

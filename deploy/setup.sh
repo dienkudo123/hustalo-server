@@ -31,10 +31,9 @@ TURN_EXTERNAL_IP=$external
 JWT_ACCESS_SECRET=$(openssl rand -hex 32)
 TURN_SECRET=$(openssl rand -hex 32)
 
-# Gửi mã OTP qua Gmail: điền địa chỉ và App Password, rồi đổi REQUIRE_EMAIL_OTP=true
+# Bắt buộc: gửi mã OTP đăng ký qua Gmail. Điền địa chỉ và App Password.
 SMTP_USER=
 SMTP_PASS=
-REQUIRE_EMAIL_OTP=false
 EOF
 
 echo "Đã tạo .env cho $domain (IP $external)."
@@ -42,4 +41,4 @@ resolved="$(getent ahostsv4 "$domain" 2>/dev/null | awk 'NR==1{print $1}' || tru
 if [[ "$resolved" != "$public_ip" ]]; then
   echo "CHÚ Ý: $domain đang trỏ tới '${resolved:-chưa có}', cần trỏ bản ghi A về $public_ip trước khi khởi động."
 fi
-echo "Tiếp theo: docker compose up -d --build"
+echo "Tiếp theo: điền SMTP_USER và SMTP_PASS trong .env, rồi chạy: docker compose up -d --build"

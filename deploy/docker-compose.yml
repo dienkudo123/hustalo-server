@@ -39,6 +39,9 @@ services:
       MONGODB_URI: mongodb://mongo:27017/hustalo
       UPLOAD_DIR: uploads
       TURN_URL: turn:${DOMAIN}:3478
+      REQUIRE_EMAIL_OTP: "true"
+      SMTP_USER: ${SMTP_USER:?Dien SMTP_USER trong .env de gui ma OTP}
+      SMTP_PASS: ${SMTP_PASS:?Dien SMTP_PASS trong .env de gui ma OTP}
     volumes:
       - uploads:/app/uploads
     depends_on:

@@ -22,6 +22,15 @@ export async function listBlocked(userId: string) {
     .populate("addresseeId", "username displayName avatarUrl lastSeenAt")
     .sort({ updatedAt: -1 });
 }
+/** Chặn có hiệu lực hai chiều: ai chặn ai thì cả hai đều không nhắn tin, gọi cho nhau được. */
+export async function assertPairNotBlocked(key: string) {
+  if (await Friendship.exists({ pairKey: key, status: "BLOCKED" }))
+    throw new ApiError(
+      403,
+      "USER_BLOCKED",
+      "One of the users has blocked the other",
+    );
+}
 export async function requestFriend(userId: string, targetId: string) {
   if (userId === targetId)
     throw new ApiError(400, "INVALID_TARGET", "Cannot add yourself");
